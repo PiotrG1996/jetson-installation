@@ -532,11 +532,11 @@ This section details various configurations of Ubuntu and ROS2, tested with and 
 
 | Ubuntu | Jetpack | CUDA | ROS | GUI | Docker | CPU / GPU Frequency | Idle RAM (GB) | Tutorial |
 |---	|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| [20.04](https://github.com/Qengineering/Jetson-Nano-Ubuntu-20-image?tab=readme-ov-file#bare-image) | 4.6.2 | 10.2 |[Humble](https://hub.docker.com/layers/dustynv/ros/humble-ros-base-l4t-r32.7.1/images/sha256-833447d4c81735c71cd61587b9cd61275cf7158f44bec074a135e6f3e662187a?context=explore) | Yes	| Yes | 1900Mz / 998Mz | 1.3 / 3.9 | [Image](/images/u20-humble-Docker-Desktop.png) [Tutorial](/docs/u20-humble-Docker-Desktop.md)  |
-| [20.04](https://github.com/Qengineering/Jetson-Nano-Ubuntu-20-image?tab=readme-ov-file#bare-image) | 4.6.2 | 10.2  |[Humble](https://hub.docker.com/layers/dustynv/ros/humble-ros-base-l4t-r32.7.1/images/sha256-833447d4c81735c71cd61587b9cd61275cf7158f44bec074a135e6f3e662187a?context=explore)	| No | Yes | 1900Mz / 998Mz | 0.44 / 3.9 | [Image](/images/u20-humble-Docker-noDesktop.png) [Tutorial](/docs/u20-humble-Docker-noDesktop.md)  |
-| [20.04](https://github.com/Qengineering/Jetson-Nano-Ubuntu-20-image?tab=readme-ov-file#bare-image) | 4.6.2 | 10.2  |Foxy | Yes | No | 1900Mz / 998Mz | 1.2 / 3.9 | [Image](/images/u20-foxy-noDocker-Desktop.png) [Tutorial](/docs/u20-foxy-noDocker-Desktop.md) |
-| [20.04](https://github.com/Qengineering/Jetson-Nano-Ubuntu-20-image?tab=readme-ov-file#bare-image) | 4.6.2 | 10.2  |Foxy | No	| No 	| 1900Mz / 998Mz | 0.40 / 3.9 | [Image](/images/u20-foxy-noDocker-noDesktop.png) [Tutorial](/docs/u20-foxy-noDocker-noDesktop.md) |
-| [18.04](https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit#write)| 4.6.4 | 10.2  | [Humble](https://hub.docker.com/layers/dustynv/ros/humble-ros-base-l4t-r32.7.1/images/sha256-833447d4c81735c71cd61587b9cd61275cf7158f44bec074a135e6f3e662187a?context=explore) | Yes | Yes | 1479Mz / 920Mz | Really Slow | Not Successful | [Image](/images/u18-humble-Docker-Desktop.png) [Tutorial](/docs/u18-humble-Docker-Desktop.md) |
+| [20.04](https://github.com/Qengineering/Jetson-Nano-Ubuntu-20-image?tab=readme-ov-file#bare-image) | 4.6.2 | 10.2 |[Humble](https://hub.docker.com/layers/dustynv/ros/humble-ros-base-l4t-r32.7.1/images/sha256-833447d4c81735c71cd61587b9cd61275cf7158f44bec074a135e6f3e662187a?context=explore) | Yes	| Yes | 1900Mz / 998Mz | 1.3 / 3.9 | Docker Desktop Image (see tutorial link)  |
+| [20.04](https://github.com/Qengineering/Jetson-Nano-Ubuntu-20-image?tab=readme-ov-file#bare-image) | 4.6.2 | 10.2  |[Humble](https://hub.docker.com/layers/dustynv/ros/humble-ros-base-l4t-r32.7.1/images/sha256-833447d4c81735c71cd61587b9cd61275cf7158f44bec074a135e6f3e662187a?context=explore)	| No | Yes | 1900Mz / 998Mz | 0.44 / 3.9 | Docker No Desktop Image (see tutorial link)  |
+| [20.04](https://github.com/Qengineering/Jetson-Nano-Ubuntu-20-image?tab=readme-ov-file#bare-image) | 4.6.2 | 10.2  |Foxy | Yes | No | 1900Mz / 998Mz | 1.2 / 3.9 | Foxy No Desktop Image (see tutorial link) |
+| [20.04](https://github.com/Qengineering/Jetson-Nano-Ubuntu-20-image?tab=readme-ov-file#bare-image) | 4.6.2 | 10.2  |Foxy | No	| No 	| 1900Mz / 998Mz | 0.40 / 3.9 | Foxy No Desktop No Docker Image (see tutorial link) |
+| [18.04](https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit#write)| 4.6.4 | 10.2  | [Humble](https://hub.docker.com/layers/dustynv/ros/humble-ros-base-l4t-r32.7.1/images/sha256-833447d4c81735c71cd61587b9cd61275cf7158f44bec074a135e6f3e662187a?context=explore) | Yes | Yes | 1479Mz / 920Mz | Really Slow | Not Successful | Ubuntu 18.04 Desktop Image (see tutorial link) |
 | [18.04](https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit#write)| 4.6.4 | 10.2  | [Humble](https://hub.docker.com/layers/dustynv/ros/humble-ros-base-l4t-r32.7.1/images/sha256-833447d4c81735c71cd61587b9cd61275cf7158f44bec074a135e6f3e662187a?context=explore)	| No | Yes | 1479Mz / 920Mz | Really slow | Not Successful |
 
 
@@ -677,62 +677,49 @@ Here is a summary of whether latest models work with yolo_ros node (in docker) o
 
 ## 🛠️ Known Issues and Fixes
 
-### Common Build Errors
+### Build Errors
+| Error | Cause | Solution |
+|-------|-------|----------|
+| `just: error: ...` | Invalid Justfile syntax | Run `just --list` to verify syntax |
+| `podman: cannot connect to host` | Podman VM not running | Run `podman machine start` (Linux) or `colima start --podman` (macOS) |
+| `just build-jetson-image: unsupported board` | Invalid board name | Use: `jetson-nano`, `jetson-nano-2gb`, `jetson-orin-nano`, `jetson-agx-xavier`, `jetson-xavier-nx` |
+| `l4t version not provided` | L4T version required for Orin/Xavier/NX | Add `-l 35` or `-l 36` to your command |
+| `device argument required` | Device required for Orin/Xavier/NX | Add `-d SD` or `-d USB` for Orin/Xavier/NX |
+| `Image size warning` | Image too small for device | Respond 'y' to continue or use a larger SD card |
 
-| Issue | Cause | Fix |
-|-------|-------|-----|
-| `Error: Unable to connect to Podman socket` | Podman VM not running on macOS/WSL2 | Run `podman machine start` or `colima start --podman` |
-| `Unsupported board: jetson-nano` | Typo in board name | Use exact name: `jetson-nano` or `jetson-nano-2gb` |
-| `l4t version not provided` | Missing `-l` flag for Orin/Xavier/NX | Add `-l 35` or `-l 36` to your command |
-| `device argument required` | Missing `-d SD/USB` for Orin/Xavier/NX | Add `-d SD` or `-d USB` to your command |
-| `Error: Unknown revision for Jetson nano board` | Invalid revision number | Use `100`, `200`, or `300` for Jetson Nano |
-| `Image size less than 0.8* device size` | Image smaller than 80% of SD card | This is a warning - respond `y` to continue |
+### Flash Errors
+| Error | Cause | Solution |
+|-------|-------|----------|
+| `permission denied` | Not running as root | Use `sudo just flash-jetson-image jetson.img /dev/sdb` |
+| `device contains a partition table` | SD card already partitioned | Use `diskutil unmountDisk` (macOS) or unmount partitions |
+| `first sector mismatch` | Image corrupted or wrong image | Re-flash the image or verify checksum |
+| `no space left on device` | SD card too small | Use a larger SD card (minimum 8GB recommended) |
 
-# Jetson Copilot Offline Setup Guide
+### Post-Flash Issues
+| Issue | Cause | Solution |
+|-------|-------|----------|
+| `SSH connection refused` | Jetson not powered on or network issue | Verify Jetson is powered on, same network, run `ip addr show` |
+| `Permission denied (publickey,gssapi-with-mic)` | SSH key not set up | Use password: `jetson` or set up key-based SSH |
+| `Network unreachable` | Network not configured | Run `just validate-image jetson.img` to check network config |
+| `ROS 2 not working` | ROS 2 not installed or configured | Run `ros2 doctor` or reinstall ROS 2 packages |
 
+### L4T Compatibility Issues
+| Issue | Cause | Solution |
+|-------|-------|----------|
+| `Orin Nano L4T 36.x requires firmware update` | Latest L4T version | Update firmware following NVIDIA guidelines |
+| `Nano only supports L4T 32.x` | Hardware limitation | Nano only supports L4T 32.x series |
+| `Orin Nano on USB 3.0` | Requires proper USB 3.0 cable/port | Use a proper USB 3.0 cable and port |
+| `Overclocking instability` | unstable clock speeds | Revert to default clock speeds, ensure adequate power supply |
 
-## 🏃 Getting Started
+### Documentation Issues
+| Issue | Cause | Solution |
+|-------|-------|----------|
+| `Unable to find section` | Outdated README | Run `just --list` to see current targets |
+| `Command not found` | Outdated Justfile | Run `just --update` or reinstall |
+| `Permission denied` | Insufficient user permissions | Use `sudo` for flashing and system operations |
 
-### First Time Setup
+For additional help, check the [GitHub Issues](https://github.com/PiotrG1996/jetson-installation/issues) page or consult the [NVIDIA Jetson documentation](https://developer.nvidia.com/embedded/jetson).
 
-To set up Jetson Copilot for the first time, follow these steps to ensure that all necessary software is installed and the environment is properly configured.
-
-1. **Clone the Jetson Copilot repository:**
-    ```bash
-    git clone https://github.com/NVIDIA-AI-IOT/jetson-copilot/
-    ```
-
-2. **Navigate to the cloned directory:**
-    ```bash
-    cd jetson-copilot
-    ```
-
-3. **Run the setup script:**
-    ```bash
-    ./setup_environment.sh
-    ```
-
-This script will install the following components if they are not already present on your system:
-- Chromium web browser
-- Docker
-
-### L4T Compatibility Matrix
-
-| Board | Max Recommended L4T | Supported Ubuntu | Notes |
-|-------|---------------------|------------------|-------|
-| Jetson Nano / Nano 2GB | **32.x only** | 20.04, 22.04 | - |
-| Jetson Orin Nano | **35.x or 36.x** | 22.04, 24.04 | ⚠️ For L4T 36.x, update firmware first: [jetson-ai-lab.com](https://www.jetson-ai-lab.com/initial_setup_jon.html) |
-| Jetson AGX Xavier | **32.x or 35.x** | 22.04 | - |
-| Jetson Xavier NX | **32.x or 35.x** | 22.04 | - |
-
-### L4T Version Guidelines
-
-- **L4T 32.x**: Only supports Jetson Nano boards
-- **L4T 35.x**: Supports Orin Nano, AGX Xavier, Xavier NX
-- **L4T 36.x**: Supports Orin Nano with Ubuntu 24.04; firmware update recommended before use
-- **Always check**: `cat /etc/nv_tegra_release` on your Jetson board to verify the installed L4T version
-### How to Start Jetson Copilot
-## ⚡ Performance Tips
 
 ### YOLO Model Selection
 
