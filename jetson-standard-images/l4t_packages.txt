@@ -1,3 +1,15 @@
-# `#` means comment
-# libcudnn8
-# libcudnn8-dev
+# l4t_packages.txt - Essential Nvidia packages for Jetson images
+libcudnn8
+libcudonn8-dev
+libcublas12
+libcudart12
+
+# Vision packages
+libjpeg-turbo8
+libpng16-16
+libtiff5
+
+# Dev packages
+cmake
+build-essential
+pkg-config

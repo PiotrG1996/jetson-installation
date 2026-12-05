@@ -107,3 +107,9 @@ RUN useradd \
 RUN echo "if [ -d \"/usr/local/cuda/bin\" ] ; then" >> /home/jetson/.profile  && \
     echo "  PATH=\"/usr/local/cuda/bin:\$PATH\"" >> /home/jetson/.profile  && \
     echo "fi" >> /home/jetson/.profile
+
+# First-boot setup for headless configuration
+COPY scripts/first-boot.sh /usr/local/bin/
+COPY scripts/first-boot.service /etc/systemd/system/
+RUN chmod +x /usr/local/bin/first-boot.sh && \
+    systemctl enable first-boot.service

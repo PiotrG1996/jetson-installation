@@ -675,6 +675,18 @@ Here is a summary of whether latest models work with yolo_ros node (in docker) o
 | `yolov8n.pt`  | 140 ms           | 7.14 FPS          |
 
 
+## 🛠️ Known Issues and Fixes
+
+### Common Build Errors
+
+| Issue | Cause | Fix |
+|-------|-------|-----|
+| `Error: Unable to connect to Podman socket` | Podman VM not running on macOS/WSL2 | Run `podman machine start` or `colima start --podman` |
+| `Unsupported board: jetson-nano` | Typo in board name | Use exact name: `jetson-nano` or `jetson-nano-2gb` |
+| `l4t version not provided` | Missing `-l` flag for Orin/Xavier/NX | Add `-l 35` or `-l 36` to your command |
+| `device argument required` | Missing `-d SD/USB` for Orin/Xavier/NX | Add `-d SD` or `-d USB` to your command |
+| `Error: Unknown revision for Jetson nano board` | Invalid revision number | Use `100`, `200`, or `300` for Jetson Nano |
+| `Image size less than 0.8* device size` | Image smaller than 80% of SD card | This is a warning - respond `y` to continue |
 
 # Jetson Copilot Offline Setup Guide
 
@@ -704,11 +716,109 @@ This script will install the following components if they are not already presen
 - Chromium web browser
 - Docker
 
+### L4T Compatibility Matrix
+
+| Board | Max Recommended L4T | Supported Ubuntu | Notes |
+|-------|---------------------|------------------|-------|
+| Jetson Nano / Nano 2GB | **32.x only** | 20.04, 22.04 | - |
+| Jetson Orin Nano | **35.x or 36.x** | 22.04, 24.04 | ⚠️ For L4T 36.x, update firmware first: [jetson-ai-lab.com](https://www.jetson-ai-lab.com/initial_setup_jon.html) |
+| Jetson AGX Xavier | **32.x or 35.x** | 22.04 | - |
+| Jetson Xavier NX | **32.x or 35.x** | 22.04 | - |
+
+### L4T Version Guidelines
+
+- **L4T 32.x**: Only supports Jetson Nano boards
+- **L4T 35.x**: Supports Orin Nano, AGX Xavier, Xavier NX
+- **L4T 36.x**: Supports Orin Nano with Ubuntu 24.04; firmware update recommended before use
+- **Always check**: `cat /etc/nv_tegra_release` on your Jetson board to verify the installed L4T version
 ### How to Start Jetson Copilot
+## ⚡ Performance Tips
+
+### YOLO Model Selection
+
+Choose models based on your FPS requirements:
+
+| Model | Jetson Nano (ms) | FPS | Recommended Use |
+|-------|-----------------|-----|-----------------|
+| `yolov10n.pt` | 140 ms | **7.14 FPS** | Real-time applications |
+| `yolov9t.pt` | 180 ms | 5.56 FPS | Balanced performance |
+| `yolov9s.pt` | 300 ms | 3.33 FPS | Better accuracy needed |
+| `yolov8n.pt` | 140 ms | 7.14 FPS | Alternative fast model |
+
+### Power and Clock Settings
+
+**For maximum performance:**
+
+```bash
+# Set to maximum performance mode
+sudo nvpmodel -m 0  # X mode (maximum performance)
+
+# Reset to default
+sudo nvpmodel -m 1  # Default mode
+```
+
+### Docker Resource Limits
+
+If running YOLO in Docker with performance issues:
+
+```bash
+# Increase GPU memory allocation
+docker run --runtime nvidia -e YOLO_MODEL=yolov10n.pt \
+  --gpus '"deviceid=0,limit=10240,memoryPoolSize=0"' \
+  yolo-ros:humble-j-nano
+```
+
+### Reducing Idle RAM
+
+Configurations with lower idle RAM (for larger models):
+
+| Configuration | Idle RAM (GB) | Notes |
+|--------------|---------------|-------|
+| GUI + Docker | 3.9 GB | Full features |
+| No GUI + Docker | 3.9 GB | Same RAM, no display |
+| No GUI + No Docker | 0.40 GB | Maximum model space |
+| Minimal image | varies | Depends on rootfs size |
 
 1. **Navigate to the Jetson Copilot directory:**
     ```bash
     cd jetson-copilot
+## 🔋 Power Optimization
+
+### Power Supply Recommendations
+
+| Use Case | Power Supply | Specifications |
+|----------|--------------|----------------|
+| Basic peripherals (keyboard, mouse, camera) | Micro USB | 5V, up to 2A (10W max) |
+| Neural Networks, depth cameras | DC Barrel Jack | 5V, up to 4A (20W max) **recommended** |
+| Orin Nano intensive tasks | DC Barrel Jack | 5V, up to 4A (20W max) |
+
+### Overclocking (Advanced)
+
+For temporary performance boost:
+
+```bash
+# Check current overclock status
+# Visit: https://qengineering.eu/overclocking-the-jetson-nano.html
+
+# Monitor temperature
+watch -n 1 vcgencmd measure_temp
+
+# Safe temperature range: <80°C under load
+# Reduce clock speeds if exceeding 85°C
+```
+
+### Runtime Power Management
+
+```bash
+# Check current power mode
+cat /proc/po30_power_mode
+
+# Set power mode (0 = max performance, 1 = default)
+sudo pm-gtk-sleep-disabled true
+
+# Enable aggressive power saving
+echo powersave | sudo tee /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+```
     ```
 
 2. **Launch Jetson Copilot:**
@@ -722,6 +832,223 @@ This command will start a Docker container, which will then start an Ollama serv
     - On your Jetson device: Open [Local URL](http://localhost:8501) in your web browser.
     - On a PC connected to the same network as your Jetson: Access the [Network URL](http://10.110.50.252:8501).
 
+## 🚀 First Boot Checklist
+
+After flashing your Jetson image, verify these items:
+
+### [ ] 1. Basic System Info
+```bash
+# Log in: username: jetson, password: jetson
+
+# Check L4T version
+cat /etc/nv_tegra_release
+
+# Check Ubuntu version
+lsb_release -a
+
+# Verify GPU is accessible
+sudo /usr/local/cuda/bin/nvidia-smi
+
+# Check CPU cores
+nproc
+```
+
+### [ ] 2. Network Connectivity
+```bash
+# Test internet
+ping -c 4 google.com
+
+# Check IP address
+ip addr show
+
+# Test SSH (if enabled)
+ssh jetson@<jetson-ip>
+```
+
+### [ ] 3. User Account
+```bash
+# Verify jetson user exists
+id jetson
+
+# Test sudo access
+sudo echo "Sudo works"
+
+# Check groups
+groups jetson
+```
+
+### [ ] 4. ROS2 (if applicable)
+```bash
+# Source ROS2
+source /opt/ros/humble/install/setup.bash
+
+## 🔗 SSH into your Jetson
+
+### After First Boot
+
+1. **Find Jetson IP address:**
+   ```bash
+   # On Jetson itself
+   ip addr show
+   
+   # Or check your router's connected devices
+   # Or use: nmap -sn 192.168.1.0/24
+   ```
+
+2. **SSH using password:**
+   ```bash
+   ssh jetson@192.168.1.xxx
+   ```
+   Password: `jetson`
+
+3. **SSH using key-based authentication** (more secure):
+
+   **Generate local key (if you don't have one):**
+   ```bash
+   ssh-keygen -t rsa -b 4096 -C "your_email@example.com"
+   ```
+
+   **Copy key to Jetson:**
+   ```bash
+   ssh-copy-id -i ~/.ssh/id_rsa.pub jetson@192.168.1.xxx
+   ```
+
+   **Test key-based SSH:**
+   ```bash
+   ssh jetson@192.168.1.xxx
+   # No password prompt should appear
+   ```
+
+4. **Disable password SSH (optional, after key setup):**
+   ```bash
+   # On Jetson, edit ssh config
+   sudo nano /etc/ssh/sshd_config
+   
+   # Set PasswordAuthentication no
+   # Restart SSH: sudo systemctl restart ssh
+   ```
+
+### Troubleshooting SSH
+
+| Issue | Solution |
+|-------|----------|
+## 📡 Headless WiFi Setup
+
+### Configuration Without Monitor/Keyboard
+
+Edit the netplan configuration (already included in images):
+
+```bash
+# Edit the netplan config
+sudo nano /etc/netplan/01-netcfg.yaml
+```
+
+### WiFi Configuration Options
+
+**Option A: DHCP with DNS override** (included by default):
+```yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    eth0:
+      dhcp4: true
+  wifis:
+    wlan0:
+      dhcp4: true
+      dhcp4-overrides:
+        use-dns: no
+      nameservers:
+        addresses: [8.8.8.8, 8.8.4.4]  # Google DNS
+```
+
+**Option B: Static IP with WiFi**:
+```yaml
+network:
+  version: 2
+  renderer: networkd
+  wifis:
+    wlan0:
+      dhcp4: no
+      addresses: [192.168.1.100/24]  # Your static IP
+      gateway4: 192.168.1.1  # Your router IP
+      nameservers:
+        addresses: [8.8.8.8, 8.8.4.4]
+      access-points:
+        YourWiFiName:
+          password: YourWiFiPassword
+```
+
+### Apply WiFi Configuration
+
+```bash
+# Apply the new configuration
+sudo netplan apply
+
+# Verify wireless is up
+ip link show wlan0
+
+# Test connectivity
+ping -c 4 google.com
+```
+
+### Headless Setup Steps
+
+1. **Prepare SD card** with Jetson image (as normal)
+2. **Insert SD card into Jetson**
+3. **Connect power** to Jetson
+4. **Connect Ethernet** OR configure WiFi as above
+5. **Wait 2-3 minutes** for boot and services to start
+6. **Find IP address** (see SSH section above)
+7. **SSH into Jetson**: `ssh jetson@<IP>`
+
+### WiFi Troubleshooting
+
+| Issue | Solution |
+|-------|----------|
+| `wireless interface not found` | Verify `wlan0` exists: `ip link show` |
+| `Authentication failed` | Check WiFi password is correct |
+| `No DHCP offer` | Move closer to router, check router settings |
+| `DNS resolution fails` | Ensure nameservers are configured in netplan |
+| `WiFi drops frequently` | Try 5GHz band, or move router closer |
+
+### WiFi Best Practices
+
+- **2.4GHz** better range, more interference
+- **5GHz** less interference, shorter range
+- **Static IP** recommended for server/static use
+- **DHCP** easier for temporary/moving setups
+- **Keep netplan.yaml** backed up before changes
+- **Use `sudo netplan try`** to test config with timeout (5s default)
+| `Connection refused` | Verify Jetson is powered on and on same network |
+| `Permission denied (publickey,password)` | Check password is `jetson`, or key is setup correctly |
+| `Host key verification failed` | Run `ssh-keygen -R 192.168.1.xxx` then reconnect |
+| `Connection timed out` | Check firewall, ensure port 22 is open |
+# Test ROS2 demo
+ros2 run demo_nodes_cpp talker
+
+# Test listener on another terminal
+ros2 run demo_nodes_py listener
+```
+
+### [ ] 4. Docker (if applicable)
+```bash
+# Test Docker runs
+docker run --rm -it --runtime nvidia --network host \
+  ghcr.io/kalanaratnayake/foxy-base:r32.7.1 bash
+
+# Verify GPU in container
+nvidia-smi
+```
+
+### [ ] 5. YOLO (if applicable)
+```bash
+# Test YOLO model loads
+ros2 launch yolo_ros yolo.launch.py
+
+# Check model FPS (run 100 iterations, average)
+# Refer to Performance Metrics section in README
+```
 #### Note
 - An internet connection is required on the Jetson device during the first launch to pull the container image and download the default LLM and embedding model.
 - The first time you access the web UI, it will download the default LLM (Llama3) and the embedding model (mxbai-embed-large).
@@ -820,3 +1147,133 @@ Here are the references and resources used in the project:
 
 1. Qengineering - [Link to GitHub](https://github.com/Qengineering/Jetson-Nano-Ubuntu-20-image)
 2. Pythops - [Link to GitHub](https://github.com/pythops/jetson-image)
+
+# 🍎 Building Jetson Images on macOS
+
+Building Jetson images on macOS requires additional setup because `podman` cannot run natively on macOS — it needs a Linux VM to host containers. This guide walks you through setting up **colima** (a lightweight VM manager) with **podman** on macOS.
+
+## Prerequisites
+
+Install the required tools using Homebrew:
+
+```bash
+brew install colima podman just jq qemu
+```
+
+Or use the Justfile target:
+
+```bash
+just macos-setup
+```
+
+## Starting Colima VM
+
+Colima provides a Linux VM with ARM64 emulation, which is required for building Jetson ARM64 images:
+
+```bash
+# Start colima with ARM64 architecture and podman support
+just macos-start
+
+# Or manually:
+colima start --runtime containerd --arch aarch64 --cpu 4 --memory 8 --disk 100
+
+# Verify colima is running
+just macos-status
+
+# Or manually:
+colima status
+```
+
+Expected output should show colima as **Running** with architecture **aarch64**.
+
+## Building the Image
+
+Once colima is running, you can build images exactly as on Linux:
+
+```bash
+# 1. Build root filesystem
+just build-rootfs-22_04
+
+# 2. Build image for your board
+just build-jetson-nano-revision300
+# or
+just build-jetson-orin-nano-usb36
+# or
+just build-jetson-agx-xavier-sd35
+
+# 3. Complete workflow (recommended)
+just quick-build-nano-rev300-macos
+# or
+just quick-build-orin-nano-usb36-macos
+```
+
+## Flashing the Image on macOS
+
+On macOS, block devices are named `/dev/diskX` instead of `/dev/mmcblk0`. Use the macOS flash script:
+
+```bash
+# List available disks
+diskutil list
+
+# Flash the image (replace /dev/disk2 with your actual SD card device)
+just flash-jetson-image-macos jetson.img /dev/disk2
+
+# Or use convenience targets
+just flash-nano-sd-macos       # Uses /dev/disk2
+just flash-nano-usb-macos      # Uses /dev/disk3
+```
+
+⚠️ **Warning**: Double-check the device identifier with `diskutil list` before flashing. Flashing the wrong disk will erase all data on that disk.
+
+## Stopping Colima
+
+When you're done building:
+
+```bash
+just macos-stop
+
+# Or manually:
+colima stop
+```
+
+## Troubleshooting macOS Issues
+
+| Issue | Cause | Fix |
+|-------|-------|-----|
+| `colima: command not found` | Colima not installed | `brew install colima` |
+| `colima is not running` | VM not started | `colima start --runtime containerd --arch aarch64` |
+| `podman: connection refused` | Colima VM stopped or not configured | Restart colima: `colima start` |
+| `vfkit exited unexpectedly` | Podman VM conflict | Stop podman machine: `podman machine stop`, use colima instead |
+| `ARM64 emulation slow` | QEMU emulation overhead | Allocate more CPUs/memory to colima: `--cpu 8 --memory 16` |
+| Disk shows as "in use" | Volume mounted by macOS | Eject first: `diskutil eject /dev/diskX` |
+
+## Complete macOS Workflow Example
+
+```bash
+# One-time setup
+just macos-setup
+just macos-start
+
+# Build image
+just quick-build-nano-rev300-macos
+
+# Flash to SD card
+diskutil list                                    # Find your disk (e.g., /dev/disk2)
+just flash-jetson-image-macos jetson.img /dev/disk2
+
+# Cleanup when done
+just macos-stop
+```
+
+## Why Colima Instead of Podman Machine?
+
+| Feature | Podman Machine | Colima |
+|---------|---------------|--------|
+| VM Provider | AppleHV (vfkit) | AppleHV / QEMU |
+| Stability on macOS | ⚠️ Known issues (vfkit exit code 1) | ✅ More stable |
+| ARM64 Emulation | Manual setup | Built-in with `--arch aarch64` |
+| Container Runtime | Podman | Docker/Containerd + Podman |
+| Resource Configuration | Limited | Flexible (CPU, memory, disk) |
+
+Colima is recommended for macOS Jetson builds because it provides reliable ARM64 emulation and works well with podman.
+
