@@ -4,6 +4,10 @@ set -e
 
 # ============================================================
 # Configuration
+# - INSTALL_DIR: Default /opt/vscode-tunnel
+# - SERVICE_NAME: Default vscode-tunnel
+# - VSCODE_USER: Auto-detected from SUDO_USER or whoami
+# - Architecture: ARM64/aarch64 recommended
 # ============================================================
 
 INSTALL_DIR="/opt/vscode-tunnel"
@@ -297,3 +301,9 @@ echo
 echo "  systemctl is-enabled $SERVICE_NAME"
 echo
 echo "============================================================"
+
+# Configuration
+# - INSTALL_DIR: Default /opt/vscode-tunnel
+# - SERVICE_NAME: Default vscode-tunnel
+# - VSCODE_USER: Auto-detected from SUDO_USER or whoami
+# - Architecture: ARM64/aarch64 recommended
